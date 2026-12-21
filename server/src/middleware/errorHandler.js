@@ -7,6 +7,9 @@ function notFound(req, res, next) {
 
 // Express treats a middleware with 4 arguments as an error handler
 function errorHandler(err, req, res, next) {
+  // If a response was already started, let Express close the connection
+  if (res.headersSent) return next(err);
+
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Something went wrong';
   let errors;
@@ -26,7 +29,7 @@ function errorHandler(err, req, res, next) {
   } else if (err.code === 11000) {
     // Unique index violation, e.g. email already registered
     statusCode = 409;
-    const field = Object.keys(err.keyValue)[0];
+    const field = Object.keys(err.keyValue || {})[0] || 'Value';
     message = `${field} already exists`;
   } else if (err.type === 'entity.parse.failed') {
     // Client sent malformed JSON

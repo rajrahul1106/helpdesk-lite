@@ -13,7 +13,14 @@ async function start() {
     }
     // Connect to the database first; only then accept requests
     await connectDB(process.env.MONGO_URI);
-    app.listen(PORT, () => {
+
+    app.listen(PORT, (err) => {
+      // Express 5 passes listen errors (e.g. port already in use) here,
+      // not to the surrounding try/catch
+      if (err) {
+        console.error('Failed to start server:', err.message);
+        process.exit(1);
+      }
       console.log(`Server running on http://localhost:${PORT}`);
     });
   } catch (err) {
