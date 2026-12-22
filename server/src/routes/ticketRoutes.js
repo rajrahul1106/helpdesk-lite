@@ -7,6 +7,7 @@ const {
   updateStatus,
   updatePriority,
 } = require('../controllers/ticketController');
+const { listComments, addComment } = require('../controllers/commentController');
 const { protect, authorize } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const {
@@ -17,6 +18,7 @@ const {
   statusRules,
   priorityRules,
 } = require('../validators/ticketRules');
+const { addCommentRules } = require('../validators/commentRules');
 
 const router = express.Router();
 
@@ -32,5 +34,9 @@ router.get('/:id', ticketIdRule, validate, getTicket);
 router.patch('/:id/assign', authorize('admin'), assignRules, validate, assignTicket);
 router.patch('/:id/status', authorize('admin', 'agent'), statusRules, validate, updateStatus);
 router.patch('/:id/priority', authorize('admin', 'agent'), priorityRules, validate, updatePriority);
+
+// Comments: anyone who can see the ticket (checked by findVisibleTicket)
+router.get('/:id/comments', ticketIdRule, validate, listComments);
+router.post('/:id/comments', addCommentRules, validate, addComment);
 
 module.exports = router;
