@@ -184,5 +184,4 @@ independently, and the outcome of each activity.
 - **Outcome:** Ticket workflow complete with two permission layers: route role checks
   (403) and query-level visibility (404).
   Commit: `feat: add ticket assign, status and priority with transition rules`
-- **Screenshots:** `docs/screenshots/code0-04-controller-answer.png`,
-  `code0-04-permissions-verified.png`
+- - **Screenshots:** `docs/screenshots/code0-04-permissions-verified.png`
