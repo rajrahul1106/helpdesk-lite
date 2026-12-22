@@ -12,7 +12,7 @@ async function listComments(req, res) {
 
   const comments = await Comment.find({ ticket: ticket._id })
     .populate(AUTHOR)
-    .sort({ createdAt: 1 }); // oldest first, like a conversation
+    .sort({ createdAt: 1, _id: 1 }); // oldest first; _id breaks ties within the same millisecond
 
   res.json({ success: true, data: { count: comments.length, comments } });
 }
