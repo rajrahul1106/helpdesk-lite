@@ -185,3 +185,52 @@ independently, and the outcome of each activity.
   (403) and query-level visibility (404).
   Commit: `feat: add ticket assign, status and priority with transition rules`
 - - **Screenshots:** `docs/screenshots/code0-04-permissions-verified.png`
+
+---
+
+### 5. Writing and verifying the dashboard aggregations
+
+- **Phase:** 4 (Dashboard)
+- **Task:** Build `GET /api/dashboard/stats` (admin only): ticket counts by status and
+  priority, unassigned and open-urgent counts, average resolution time, and resolved
+  tickets per agent.
+- **How I used Code0:** Chat (Code-Zero agent, Sonnet). I gave it the exact response
+  shape and the definition of each metric, and asked for simple separate queries run
+  with `Promise.all`, zero-filled keys from the model's constants, and no user fields
+  other than `_id` and `name`. Code only, no file edits.
+- **What Code0 produced:**
+  - A `countBy()` helper that starts every status and priority at 0, then fills in
+    `$group` results, so all keys are always present.
+  - Average resolution time with `$avg` of `$subtract: [resolvedAt, createdAt]`,
+    converted from milliseconds to hours, rounded once at the end; `null` when
+    nothing is resolved.
+  - Resolved-per-agent with `$group` and a `$lookup` that projects **only `name`
+    inside the lookup's own pipeline**. Aggregation bypasses the model's
+    `select: false` and `toJSON` rules, so this projection is what keeps password
+    hashes out of the response.
+  - `User.collection.name` instead of a hardcoded collection name, and a tie-break
+    sort by name for predictable order.
+- **What I reviewed:** Checked it against a 10-point list (zero-fill, unit conversion,
+  null handling, `$lookup` projection, collection name, resolved filter, rounding
+  order, parallel queries, no user input in pipelines, response shape). All 10
+  passed, and I accepted the code without changes.
+- **What I verified independently:**
+  - **Hand calculation first:** before running the endpoint, I listed the 3 tickets in
+    the database and worked out every expected value by hand (total 3; Open 2, Closed 1;
+    Medium/High/Urgent 1 each; unassigned 1; open urgent 0, because the only Urgent
+    ticket is Closed; average 4.3 h; Demo Agent 1 resolved).
+  - **API output matched the hand calculation** on all 7 metrics, including zero-filled
+    keys.
+  - **Plain-JavaScript cross-check:** a separate script recomputed every metric with
+    ordinary `filter`/`reduce` loops (no aggregation) and compared it with the API using
+    `assert.deepStrictEqual`: **7/7 MATCH**.
+  - The response contains no `password` field; agent and customer get 403; no token
+    gets 401.
+  - Regression: all 32 existing tests still pass.
+- **Limitation noted:** the real data has only one resolved ticket, which cannot tell a
+  correct average from an incorrect one. The automated dashboard test uses a fixture
+  with several resolved tickets at controlled times to cover this.
+- **Outcome:** Dashboard endpoint complete and verified by three independent methods.
+  Commit: `feat: add admin dashboard stats with aggregation`
+- **Screenshots:** `docs/screenshots/code0-05-dashboard-answer.png`,
+  `code0-05-crosscheck.png`
