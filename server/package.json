@@ -5,14 +5,14 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "jest --runInBand"
   },
-  "keywords": [
-    "mern",
-    "express",
-    "mongodb",
-    "ticketing"
-  ],
+  "jest": {
+    "testEnvironment": "node"
+  },
+  "keywords": ["mern", "express", "mongodb", "ticketing"],
   "author": "Rahul Raj",
   "license": "ISC",
   "type": "commonjs",
