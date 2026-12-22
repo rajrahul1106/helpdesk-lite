@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const authRoutes = require('./routes/authRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -20,7 +21,8 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Feature routes get added here from Phase 2 onwards
+// Feature routes
+app.use('/api/auth', authRoutes);
 
 // These two must stay last
 app.use(notFound);
