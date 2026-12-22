@@ -90,3 +90,53 @@ independently, and the outcome of each activity.
   Commit: `feat: add register, login and /me with validation rules`
 - **Screenshots:** `docs/screenshots/code0-02-rules-answer.png`,
   `code0-02-injection-fixed.png`
+
+---
+
+### 3. Debugging a test-only database connection failure
+
+- **Phase:** 2 (Authentication, automated tests)
+- **Problem:** `npm test` failed all 14 tests after 104 seconds. Every test stopped at
+  `mongoose.connect()` in `tests/setup.js` with
+  `MongooseServerSelectionError: Missing required sub-document 'driver' in the client
+  metadata document`. The same code connected fine to Atlas and to the in-memory
+  server outside Jest.
+- **How I used Code0:** Chat (Code-Zero agent, Sonnet). I gave it the error and asked it
+  to find the root cause and the smallest fix, with read-only commands only and no file
+  edits. I reviewed each command before approving it. Its helper agent was blocked from
+  running commands, and Code0 reported that openly instead of presenting the helper's
+  work as done.
+- **What Code0 found:**
+  - Under Jest, the MongoDB driver's `await import('os')` is rejected
+    (`ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING_FLAG`), because Jest blocks dynamic
+    imports unless Node runs with `--experimental-vm-modules`.
+  - The driver swallows that error and sends an empty `client: {}` handshake, which
+    MongoDB 8.3 rejects. Plain Node sends the full handshake, so Atlas and scripts work.
+  - Versions: mongoose 9.13.6, mongodb driver 7.9.1, mongodb-memory-server 12.1.0,
+    MongoDB binary 8.3.16.
+  - Suggested fix: pass `runtimeAdapters: { os: require('os') }` to `mongoose.connect`
+    in the test setup only.
+- **What I verified independently:**
+  - Connected to the same in-memory MongoDB 8.3.16 outside Jest: success. This confirms
+    the problem is specific to Jest.
+  - Read the driver source: `runtime_adapters.js` uses
+    `options.runtimeAdapters?.os ?? (await import('os'))`, so passing `os` skips the
+    blocked import; `mongo_client.js` uses `.then(undefined, squashError)` followed by
+    `result ?? {}`, which explains why the real error was hidden.
+- **Decision:**
+  - Accepted the `runtimeAdapters` fix: one line, test code only, no effect on the app.
+  - Rejected `NODE_OPTIONS=--experimental-vm-modules`: it enables an experimental Node
+    feature for every test run, and Code0 had not tested it.
+  - Added `serverSelectionTimeoutMS: 5000` myself, so a future connection failure in
+    tests shows up in 5 seconds instead of 30.
+  - Known risk: `runtimeAdapters` belongs to driver 7.x. If tests fail after a driver
+    upgrade, this is the first place to check.
+- **Outcome:** 14/14 tests pass in about 2.5 s (previously 0/14 in 104 s).
+  I also checked that the tests catch real regressions: removing all validation from
+  the login route makes the NoSQL injection test fail (200 instead of 400). Removing
+  only `isString()` does not, because `trim()` turns the object into the string
+  "[object Object]", which then fails the email pattern. The protection has more than
+  one layer.
+  Commit: `test: add Jest auth tests with in-memory MongoDB`
+- **Screenshots:** `docs/screenshots/code0-03-debug-cause.png`,
+  `code0-03-debug-fix.png`, `test-injection-guard-fails.png`
