@@ -140,3 +140,49 @@ independently, and the outcome of each activity.
   Commit: `test: add Jest auth tests with in-memory MongoDB`
 - **Screenshots:** `docs/screenshots/code0-03-debug-cause.png`,
   `code0-03-debug-fix.png`, `test-injection-guard-fails.png`
+
+---
+
+### 4. Building ticket assignment, status and priority logic
+
+- **Phase:** 3 (Tickets)
+- **Task:** Write the controller functions `assignTicket`, `updateStatus` and
+  `updatePriority`, which hold most of the app's business rules.
+- **How I used Code0:** Chat (Code-Zero agent, Sonnet). I gave it the full rule set
+  (who may do what, one-step-forward status flow, ticket must be assigned before
+  status changes, Closed is final, assignee must be an agent) and asked it to reuse
+  the existing `findVisibleTicket`, `POPULATE`, `AppError` and `NEXT_STATUS`, showing
+  code only without editing files. It read the controller, Ticket model and User
+  model first.
+- **What Code0 produced:**
+  - All three functions load tickets through `findVisibleTicket` (role-scoped) and
+    save with `.save()`, so the `pre('save')` hook sets `resolvedAt`.
+  - The status rule is one comparison: `status !== NEXT_STATUS[ticket.status]`,
+    which rejects skipping, going backwards, the same status, and any change to
+    a Closed ticket.
+  - Assignment looks up the target user and rejects anyone who is not an agent.
+- **What Code0 caught beyond my spec:** `findVisibleTicket` also returns a customer's
+  own tickets, so the controller alone would let customers change the status and
+  priority of their own tickets. It recommended `authorize('admin', 'agent')` on
+  those routes, plus validating `agentId` as an ObjectId.
+- **What I reviewed:** Checked the code against a 10-point list: scoped lookup, no
+  update queries that skip hooks, single transition rule, assignment check before
+  status change, role check on the assignee, Closed checks, one body field per
+  function, correct status codes, populated responses, and no features outside scope.
+  All 10 passed. I accepted the code as written and applied both route
+  recommendations.
+- **What I verified independently (22 curl checks on one ticket's full lifecycle):**
+  - Customer changing status of own ticket → **403** (the gap Code0 caught is closed).
+  - Agent acting on an unassigned ticket, or one assigned to another agent → 404.
+  - Admin changing status before assignment → 400.
+  - Assigning to a customer, an invalid id or a non-existent user → 400.
+  - Open → Resolved (skip), In Progress → Open (backwards), Closed → Open → 400.
+  - Every forward step → 200; `resolvedAt` set on Resolved and kept on Closed.
+  - Priority change and reassignment on a Closed ticket → 400.
+  - The customer sees the final state: Closed, Urgent, assigned to Demo Agent.
+  - Regression: all 14 auth tests still pass.
+- **Outcome:** Ticket workflow complete with two permission layers: route role checks
+  (403) and query-level visibility (404).
+  Commit: `feat: add ticket assign, status and priority with transition rules`
+- **Screenshots:** `docs/screenshots/code0-04-controller-answer.png`,
+  `code0-04-permissions-verified.png`
