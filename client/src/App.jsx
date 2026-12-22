@@ -5,6 +5,7 @@ import ProtectedRoute, { GuestRoute } from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import TicketsPage from './pages/TicketsPage';
+import NewTicketPage from './pages/NewTicketPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -22,6 +23,11 @@ export default function App() {
           {/* Any logged-in user */}
           <Route element={<ProtectedRoute />}>
             <Route path="/tickets" element={<TicketsPage />} />
+          </Route>
+
+          {/* Customers only: matches authorize('customer') on POST /api/tickets */}
+          <Route element={<ProtectedRoute roles={['customer']} />}>
+            <Route path="/tickets/new" element={<NewTicketPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/tickets" replace />} />
