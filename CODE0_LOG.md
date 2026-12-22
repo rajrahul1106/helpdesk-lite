@@ -227,9 +227,11 @@ independently, and the outcome of each activity.
   - The response contains no `password` field; agent and customer get 403; no token
     gets 401.
   - Regression: all 32 existing tests still pass.
-- **Limitation noted:** the real data has only one resolved ticket, which cannot tell a
-  correct average from an incorrect one. The automated dashboard test uses a fixture
-  with several resolved tickets at controlled times to cover this.
+- - **Limitation noted and closed:** the real data has only one resolved ticket, which
+  cannot tell a correct average from an incorrect one. The automated dashboard test
+  inserts a fixture with resolve times of 1.5 h, 2 h and 9 h (true average 4.2,
+  sum 12.5, median 2). I confirmed it catches a real mistake: temporarily changing
+  `$avg` to `$sum` made the test fail with 12.5 instead of 4.2.
 - **Outcome:** Dashboard endpoint complete and verified by three independent methods.
   Commit: `feat: add admin dashboard stats with aggregation`
 - **Screenshots:** `docs/screenshots/code0-05-dashboard-answer.png`,
