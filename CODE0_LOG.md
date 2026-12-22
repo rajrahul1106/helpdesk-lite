@@ -41,3 +41,52 @@ independently, and the outcome of each activity.
 - **Screenshots:** `docs/screenshots/code0-01-graph-modules.png`,
   `code0-01-graph-files.png`, `code0-01-chat-gaps.png`, `code0-01-chat-startup.png`,
   `code0-01-bug-port.png`, `code0-01-fix-port.png`
+
+---
+
+### 2. Generating and reviewing authentication validation rules
+
+- **Phase:** 2 (Authentication)
+- **Task:** Write express-validator rules for `POST /api/auth/register` and
+  `POST /api/auth/login` that match the User model and block NoSQL injection.
+- **Problem found first:** Before adding rules, I tested the routes with curl.
+  Sending `{"email": {"$ne": null}, "password": "secret123"}` to `/login` returned
+  **200 and a valid token** for the first user in the database, without knowing any
+  email. Root cause: the route trusted that `email` was a string, so MongoDB treated
+  `$ne` as a query operator.
+- **How I used Code0:** Chat (Code-Zero agent, Sonnet). Asked it to read
+  `authRoutes.js` and `User.js` and write rules for both routes that reject non-string
+  values, without editing files. It read the routes, model, middleware and controller
+  before answering.
+- **What Code0 produced:**
+  - `isString()` before `trim()` on every field, with the reason: `trim()` would turn
+    an object into the string `"[object Object]"` and hide the attack.
+  - `.bail()` so each field returns one clear message.
+  - The same email regex as the User model.
+  - No trimming of passwords (spaces can be part of a password).
+  - No length rule on the login password, so wrong passwords always get the
+    same generic message.
+  - It mentioned bcrypt's 72-byte limit but did not add a rule for it.
+- **What I reviewed and changed:**
+  - Added `.toLowerCase()` to both email chains, so login lookups do not depend on
+    how Mongoose casts query values.
+  - Added a 72-character maximum to the register password, because bcrypt ignores
+    everything after 72 bytes.
+  - Kept `matches(EMAIL_PATTERN)` instead of `isEmail()`, so the validator and the
+    model agree on what a valid email is.
+  - Confirmed there is no `normalizeEmail()` (it changes Gmail addresses), no
+    `.escape()` (it would corrupt stored names), and no `role` rule (role is never
+    accepted from the client).
+- **What I verified independently (curl):**
+  - NoSQL injection: **200 + token before → 400 "Email must be a string" after.**
+  - Empty login body: 401 before → 400 naming both missing fields after.
+  - Login with `"  Customer1@Example.COM "` → 200.
+  - Register with `"  Second Customer "` / `Customer2@Example.com` → stored as
+    `Second Customer` / `customer2@example.com`.
+  - Password of 7 characters, 73 characters, or a number → 400 each.
+  - Name containing only spaces → 400.
+  - Regression: normal login still returns 200.
+- **Outcome:** Closed a login bypass through NoSQL injection. All 18 auth checks pass.
+  Commit: `feat: add register, login and /me with validation rules`
+- **Screenshots:** `docs/screenshots/code0-02-rules-answer.png`,
+  `code0-02-injection-fixed.png`
