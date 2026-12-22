@@ -40,4 +40,35 @@ const listTicketRules = [
     .isIn(PRIORITIES).withMessage(`Priority must be one of: ${PRIORITIES.join(', ')}`),
 ];
 
-module.exports = { ticketIdRule, createTicketRules, listTicketRules };
+// PATCH /api/tickets/:id/assign
+const assignRules = [
+  ...ticketIdRule,
+  body('agentId')
+    .exists({ values: 'null' }).withMessage('agentId is required').bail()
+    .isMongoId().withMessage('agentId must be a valid id'),
+];
+
+// PATCH /api/tickets/:id/status
+const statusRules = [
+  ...ticketIdRule,
+  body('status')
+    .exists({ values: 'null' }).withMessage('Status is required').bail()
+    .isIn(STATUSES).withMessage(`Status must be one of: ${STATUSES.join(', ')}`),
+];
+
+// PATCH /api/tickets/:id/priority
+const priorityRules = [
+  ...ticketIdRule,
+  body('priority')
+    .exists({ values: 'null' }).withMessage('Priority is required').bail()
+    .isIn(PRIORITIES).withMessage(`Priority must be one of: ${PRIORITIES.join(', ')}`),
+];
+
+module.exports = {
+  ticketIdRule,
+  createTicketRules,
+  listTicketRules,
+  assignRules,
+  statusRules,
+  priorityRules,
+};

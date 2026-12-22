@@ -1,4 +1,5 @@
-const { Ticket } = require('../models/Ticket');
+const { Ticket, NEXT_STATUS } = require('../models/Ticket');
+const User = require('../models/User');
 const AppError = require('../utils/AppError');
 
 // Which tickets a user is allowed to see. Every ticket query uses this.
@@ -63,4 +64,69 @@ async function getTicket(req, res) {
   res.json({ success: true, data: { ticket } });
 }
 
-module.exports = { createTicket, listTickets, getTicket, ticketScope, findVisibleTicket };
+// PATCH /api/tickets/:id/assign  (admin)
+async function assignTicket(req, res) {
+  const { agentId } = req.body || {};
+  const ticket = await findVisibleTicket(req.params.id, req.user);
+
+  if (ticket.status === 'Closed') {
+    throw new AppError('Closed tickets cannot be assigned', 400);
+  }
+
+  const agent = await User.findById(agentId);
+  if (!agent || agent.role !== 'agent') {
+    throw new AppError('Tickets can only be assigned to an existing agent', 400);
+  }
+
+  ticket.assignedTo = agent._id;
+  await ticket.save();
+  await ticket.populate(POPULATE);
+
+  res.json({ success: true, data: { ticket } });
+}
+
+// PATCH /api/tickets/:id/status  (admin, assigned agent)
+async function updateStatus(req, res) {
+  const { status } = req.body || {};
+  const ticket = await findVisibleTicket(req.params.id, req.user);
+
+  if (!ticket.assignedTo) {
+    throw new AppError('Ticket must be assigned before its status can change', 400);
+  }
+  if (status !== NEXT_STATUS[ticket.status]) {
+    throw new AppError(`Cannot change status from ${ticket.status} to ${status}`, 400);
+  }
+
+  ticket.status = status;
+  await ticket.save(); // the pre('save') hook sets resolvedAt
+  await ticket.populate(POPULATE);
+
+  res.json({ success: true, data: { ticket } });
+}
+
+// PATCH /api/tickets/:id/priority  (admin, assigned agent)
+async function updatePriority(req, res) {
+  const { priority } = req.body || {};
+  const ticket = await findVisibleTicket(req.params.id, req.user);
+
+  if (ticket.status === 'Closed') {
+    throw new AppError('Closed tickets cannot be changed', 400);
+  }
+
+  ticket.priority = priority;
+  await ticket.save();
+  await ticket.populate(POPULATE);
+
+  res.json({ success: true, data: { ticket } });
+}
+
+module.exports = {
+  createTicket,
+  listTickets,
+  getTicket,
+  assignTicket,
+  updateStatus,
+  updatePriority,
+  ticketScope,
+  findVisibleTicket,
+};
