@@ -262,3 +262,8 @@ textarea:focus {
   color: var(--muted);
   padding: 2rem 1rem;
 }
+
+/* Active link in the navbar */
+.navbar a.active {
+  font-weight: 700;
+}
