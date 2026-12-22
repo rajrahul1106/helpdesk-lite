@@ -7,14 +7,27 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js"
   },
-  "keywords": ["mern", "express", "mongodb", "ticketing"],
+  "keywords": [
+    "mern",
+    "express",
+    "mongodb",
+    "ticketing"
+  ],
   "author": "Rahul Raj",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.3.2"
   }
 }

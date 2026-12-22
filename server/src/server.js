@@ -8,9 +8,14 @@ const PORT = process.env.PORT || 8000;
 
 async function start() {
   try {
-    if (!process.env.MONGO_URI) {
-      throw new Error('MONGO_URI is missing in .env');
+    // Fail fast if required settings are missing
+    const required = ['MONGO_URI', 'JWT_SECRET'];
+    for (const key of required) {
+      if (!process.env[key]) {
+        throw new Error(`${key} is missing in .env`);
+      }
     }
+
     // Connect to the database first; only then accept requests
     await connectDB(process.env.MONGO_URI);
 
