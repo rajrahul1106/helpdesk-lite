@@ -4,9 +4,14 @@ import api, { getErrorInfo } from '../api/client';
 import Badge from '../components/Badge';
 import CommentSection from '../components/CommentSection';
 import { formatDate, formatDateTime } from '../utils/format';
+// 6B: new imports
+import { useAuth } from '../context/AuthContext';
+import TicketActions from '../components/TicketActions';
 
 export default function TicketDetailPage() {
   const { id } = useParams();
+  // 6B: the role decides whether the Actions card shows
+  const { user } = useAuth();
   const [ticket, setTicket] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -35,6 +40,11 @@ export default function TicketDetailPage() {
   function retry() {
     setLoading(true);
     setError(null);
+    setReloadKey((key) => key + 1);
+  }
+
+  // 6B: reload the ticket after an action, without the full-page loading state
+  function refresh() {
     setReloadKey((key) => key + 1);
   }
 
@@ -95,6 +105,13 @@ export default function TicketDetailPage() {
           <p className="muted">Resolved on {formatDateTime(ticket.resolvedAt)}</p>
         )}
       </div>
+
+      {/* 6B: agents and admins only. key resets the form after each change. */}
+      {user.role !== 'customer' && (
+        <div className="card">
+          <TicketActions key={ticket.updatedAt} ticket={ticket} onChanged={refresh} />
+        </div>
+      )}
 
       <div className="card">
         <CommentSection ticketId={ticket._id} isClosed={ticket.status === 'Closed'} />

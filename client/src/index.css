@@ -67,6 +67,11 @@ a {
   text-decoration: none;
 }
 
+/* NavLink adds the "active" class to the link for the current page */
+.navbar a.active {
+  font-weight: 700;
+}
+
 .navbar-user {
   color: var(--muted);
   font-size: 0.9rem;
@@ -311,7 +316,29 @@ textarea:focus {
   white-space: pre-wrap;
 }
 
-/* Active link in the navbar */
-.navbar a.active {
-  font-weight: 700;
+/* ---------- Ticket actions ---------- */
+.action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.action-row:last-child {
+  border-bottom: none;
+}
+
+/* Used on both <label> and <span>, so set size and margin here
+   to override the global label rule and keep all three rows aligned */
+.action-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 8rem;
+  margin-bottom: 0;
+}
+
+.action-row select {
+  width: auto;
 }
