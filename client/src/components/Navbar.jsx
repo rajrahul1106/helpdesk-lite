@@ -19,6 +19,7 @@ export default function Navbar() {
         <NavLink to="/tickets" end>Tickets</NavLink>
         {user.role === 'customer' && <NavLink to="/tickets/new">New ticket</NavLink>}
         {user.role === 'admin' && <NavLink to="/dashboard">Dashboard</NavLink>}
+        {user.role === 'admin' && <NavLink to="/agents">Agents</NavLink>}
         <span className="navbar-user">
           {user.name} ({user.role})
         </span>

@@ -8,6 +8,7 @@ import TicketsPage from './pages/TicketsPage';
 import NewTicketPage from './pages/NewTicketPage';
 import TicketDetailPage from './pages/TicketDetailPage';
 import DashboardPage from './pages/DashboardPage';
+import AgentsPage from './pages/AgentsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -33,9 +34,10 @@ export default function App() {
             <Route path="/tickets/new" element={<NewTicketPage />} />
           </Route>
 
-          {/* Admins only: matches authorize('admin') on GET /api/dashboard/stats */}
+          {/* Admins only: matches authorize('admin') on /api/dashboard and /api/users */}
           <Route element={<ProtectedRoute roles={['admin']} />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/agents" element={<AgentsPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/tickets" replace />} />
