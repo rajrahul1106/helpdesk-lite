@@ -246,6 +246,16 @@ textarea:focus {
   text-decoration: none;
 }
 
+/* Ticket titles in the list are links to the detail page */
+.ticket-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ticket-title a:hover {
+  text-decoration: underline;
+}
+
 .ticket-meta {
   color: var(--muted);
   font-size: 0.85rem;
@@ -261,6 +271,44 @@ textarea:focus {
   text-align: center;
   color: var(--muted);
   padding: 2rem 1rem;
+}
+
+/* ---------- Ticket detail ---------- */
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+/* Keep the line breaks people type in descriptions */
+.ticket-description {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+/* ---------- Comments ---------- */
+.comment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+.comment {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.comment:last-child {
+  border-bottom: none;
+}
+
+.comment-meta {
+  font-size: 0.85rem;
+  margin: 0 0 0.25rem;
+}
+
+.comment-text {
+  margin: 0;
+  white-space: pre-wrap;
 }
 
 /* Active link in the navbar */

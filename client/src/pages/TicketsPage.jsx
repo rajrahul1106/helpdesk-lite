@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api, { getErrorInfo } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Badge from '../components/Badge';
 import { STATUSES, PRIORITIES } from '../constants';
+import { formatDate } from '../utils/format';
 
 const HEADINGS = {
   customer: 'My tickets',
@@ -16,19 +18,13 @@ const EMPTY_MESSAGES = {
   admin: 'No tickets have been raised yet.',
 };
 
-function formatDate(value) {
-  return new Date(value).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
 function TicketItem({ ticket }) {
   return (
     <li className="ticket-item">
       <div>
-        <p className="ticket-title">{ticket.title}</p>
+        <p className="ticket-title">
+          <Link to={`/tickets/${ticket._id}`}>{ticket.title}</Link>
+        </p>
         <p className="ticket-meta">
           {ticket.category} · Raised by {ticket.createdBy?.name ?? 'Unknown user'} ·{' '}
           {ticket.assignedTo ? `Assigned to ${ticket.assignedTo.name}` : 'Unassigned'} ·{' '}

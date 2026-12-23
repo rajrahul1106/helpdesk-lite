@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import TicketsPage from './pages/TicketsPage';
 import NewTicketPage from './pages/NewTicketPage';
+import TicketDetailPage from './pages/TicketDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -20,9 +21,10 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
           </Route>
 
-          {/* Any logged-in user */}
+          {/* Any logged-in user. The server decides which tickets each role can open. */}
           <Route element={<ProtectedRoute />}>
             <Route path="/tickets" element={<TicketsPage />} />
+            <Route path="/tickets/:id" element={<TicketDetailPage />} />
           </Route>
 
           {/* Customers only: matches authorize('customer') on POST /api/tickets */}
