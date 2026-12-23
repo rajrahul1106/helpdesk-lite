@@ -7,6 +7,7 @@ import RegisterPage from './pages/RegisterPage';
 import TicketsPage from './pages/TicketsPage';
 import NewTicketPage from './pages/NewTicketPage';
 import TicketDetailPage from './pages/TicketDetailPage';
+import DashboardPage from './pages/DashboardPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -30,6 +31,11 @@ export default function App() {
           {/* Customers only: matches authorize('customer') on POST /api/tickets */}
           <Route element={<ProtectedRoute roles={['customer']} />}>
             <Route path="/tickets/new" element={<NewTicketPage />} />
+          </Route>
+
+          {/* Admins only: matches authorize('admin') on GET /api/dashboard/stats */}
+          <Route element={<ProtectedRoute roles={['admin']} />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/tickets" replace />} />

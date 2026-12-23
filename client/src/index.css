@@ -342,3 +342,93 @@ textarea:focus {
 .action-row select {
   width: auto;
 }
+
+/* ---------- Dashboard ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.stat-label {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* Two cards side by side on wide screens, stacked on narrow ones */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* The grid gap already spaces these cards, so drop the card's own bottom margin */
+.dashboard-grid .card {
+  margin-bottom: 0;
+}
+
+.bar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Label | bar | count */
+.bar-row {
+  display: grid;
+  grid-template-columns: 7rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+}
+
+.bar-track {
+  background: var(--border);
+  border-radius: 4px;
+  height: 0.75rem;
+  overflow: hidden;
+}
+
+/* Width is set inline as a percentage of all tickets */
+.bar-fill {
+  background: var(--primary);
+  height: 100%;
+}
+
+.bar-count {
+  text-align: right;
+  font-weight: 600;
+}
+
+/* ---------- Tables (dashboard, agents page) ---------- */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
